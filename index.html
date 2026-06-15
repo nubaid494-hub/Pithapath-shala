@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Pro - Control Panel</title>
+    <style>
+        :root {
+            --bg-base: #060913;
+            --bg-surface: #0b1120;
+            --bg-card: #151f32;
+            --border: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-glow: rgba(59, 130, 246, 0.25);
+            --success: #10b981;
+            --success-hover: #059669;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.light-mode {
+            --bg-base: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-card: #f8fafc;
+            --border: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            transition: var(--transition-smooth);
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 20px;
+        }
+
+        aside {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            height: calc(100vh - 40px);
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            width: 100%;
+            padding: 12px 14px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            text-align: left;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-glow);
+            color: var(--primary);
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .content-panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: none;
+        }
+
+        .content-panel.active-panel {
+            display: block;
+        }
+
+        .panel-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .input-group input, .input-group select {
+            background-color: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            outline: none;
+            font-size: 14px;
+            transition: var(--transition-smooth);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition-smooth);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-secondary { background-color: var(--bg-card); color: var(--text-main); border-color: var(--border); }
+        .btn-secondary:hover { background-color: var(--border); }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--bg-base);
+            padding: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-surface);
+        }
+
+        tr:hover td {
+            background-color: var(--bg-card);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-cat { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .badge-stock { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+        .chart-box {
+            background: #020617;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            aside { height: auto; position: relative; top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <aside>
+            <div>
+                <div class="brand-header">
+                    <div class="brand-icon">📦</div>
+                    <div>
+                        <h2 style="font-size: 16px; font-weight: 800;">Nexus Pro</h2>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Control Core</span>
+                    </div>
+                </div>
+                <nav class="nav-list">
+                    <button class="nav-item active" id="btn-products" onclick="switchTab('products')">🛒 Products Manager</button>
+                    <button class="nav-item" id="btn-analytics" onclick="switchTab('analytics')">📈 Stock Analytics</button>
+                </nav>
+            </div>
+            <div>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="toggleInterfaceTheme()">🌓 Toggle Theme</button>
+            </div>
+        </aside>
+
+        <main>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Unique Items</span>
+                    <div class="stat-value" id="stat-total-items">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Gross Value Inventory</span>
+                    <div class="stat-value">৳<span id="stat-total-value">0</span></div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Average Unit Price</span>
+                    <div class="stat-value">৳<span id="stat-avg-price">0</span></div>
+                </div>
+            </div>
+
+            <section id="panel-products" class="content-panel active-panel">
+                <div class="panel-box" style="margin-bottom: 20px; background-color: var(--bg-card); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+                    <h3 style="font-size: 15px; margin-bottom: 14px;">➕ Ingest New Product Node</h3>
+                    <div class="form-layout">
+                        <div class="input-group">
+                            <label>Product Label Identifier</label>
+                            <input type="text" id="prod-name" placeholder="e.g., Premium Leather Wallet">
+                        </div>
+                        <div class="input-group">
+                            <label>Base Price Mappings (৳)</label>
+                            <input type="number" id="prod-price" placeholder="1200">
+                        </div>
+                        <div class="input-group">
+                            <label>Category Division</label>
+                            <select id="prod-cat">
+                                <option value="Electronics">Electronics Asset Matrix</option>
+                                <option value="Clothing">Apparel & Textiles</option>
+                                <option value="Accessories">Premium Accessories</option>
+                                <option value="Groceries">Frozen & Fresh Goods</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button class="btn btn-primary" onclick="addProductToLocalDatabase()">Save Product to Matrix</button>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <input type="text" id="searchBar" oninput="loadTableFilteredView()" placeholder="🔍 Execute real-time predictive fuzzy search queries...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID Token Key</th>
+                                <th>Product Identification Label</th>
+                                <th>Structural Context Division</th>
+                                <th>Valuation Index</th>
+                                <th style="text-align: right;">Operations Management</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="panel-analytics" class="content-panel">
+                <div class="panel-header">
+                    <span>📈 Vector Distribution Cluster Metrics Visualization Matrix</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="analyticsGraphicCanvasEngine" width="800" height="380" style="width: 100%; max-width: 800px; height: auto;"></canvas>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let localDatabaseCacheStore = [
+            { id: "NX-8821", name: "Premium Wireless Earbuds", price: 3500, category: "Electronics" },
+            { id: "NX-4912", name: "Tailored Smart Blazer", price: 5800, category: "Clothing" },
+            { id: "NX-3041", name: "Minimalist Leather Cardholder", price: 1450, category: "Accessories" },
+            { id: "NX-1092", name: "Organic Honey Extract Jar", price: 850, category: "Groceries" }
+        ];
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadTableFilteredView();
+        });
+
+        function switchTab(targetPanelId) {
+            document.querySelectorAll(".content-panel").forEach(panel => panel.classList.remove("active-panel"));
+            document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+            
+            document.getElementById("panel-" + targetPanelId).classList.add("active-panel");
+            document.getElementById("btn-" + targetPanelId).classList.add("active");
+
+            if (targetPanelId === 'analytics') {
+                setTimeout(renderCoreMetricsCanvasChart, 50);
+            }
+        }
+
+        function toggleInterfaceTheme() {
+            document.body.classList.toggle("light-mode");
+            if (document.getElementById("panel-analytics").classList.contains("active-panel")) {
+                renderCoreMetricsCanvasChart();
+            }
+        }
+
+        function addProductToLocalDatabase() {
+            const nameField = document.getElementById("prod-name");
+            const priceField = document.getElementById("prod-price");
+            const catField = document.getElementById("prod-cat");
+
+            if (!nameField.value.trim() || !priceField.value) {
+                alert("Validation Fault: Complete fields before writing to database pipeline allocations.");
+                return;
+            }
+
+            const generatedProductObject = {
+                id: "NX-" + Math.floor(1000 + Math.random() * 9000),
+                name: nameField.value.trim(),
+                price: Math.abs(parseInt(priceField.value, 10)),
+                category: catField.value
+            };
+
+            localDatabaseCacheStore.push(generatedProductObject);
+            nameField.value = "";
+            priceField.value = "";
+            
+            loadTableFilteredView();
+        }
+
+        function purgeTargetProductNode(productId) {
+            localDatabaseCacheStore = localDatabaseCacheStore.filter(item => item.id !== productId);
+            loadTableFilteredView();
+        }
+
+        function loadTableFilteredView() {
+            const outputAnchorNode = document.getElementById("productTableBody");
+            const filterToken = document.getElementById("searchBar").value.toLowerCase().trim();
+            
+            outputAnchorNode.innerHTML = "";
+            let rollingValuationAccumulator = 0;
+
+            const matchingRecordsArray = localDatabaseCacheStore.filter(item => {
+                return item.name.toLowerCase().includes(filterToken) || item.category.toLowerCase().includes(filterToken) || item.id.toLowerCase().includes(filterToken);
+            });
+
+            if (matchingRecordsArray.length === 0) {
+                outputAnchorNode.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:30px;">No operational record arrays currently match filters.</td></tr>`;
+            }
+
+            matchingRecordsArray.forEach(item => {
+                rollingValuationAccumulator += item.price;
+                const elementRowMarkup = `
+                    <tr>
+                        <td><span style="font-family:monospace; font-weight:700; color:var(--text-muted);">${item.id}</span></td>
+                        <td><strong>${item.name}</strong></td>
+                        <td><span class="badge badge-cat">${item.category}</span></td>
+                        <td><span style="font-weight:700;">৳${item.price}</span></td>
+                        <td style="text-align: right;"><button class="btn btn-danger" style="padding: 6px 12px; font-size:11px;" onclick="purgeTargetProductNode('${item.id}')">Purge</button></td>
+                    </tr>
+                `;
+                outputAnchorNode.innerHTML += elementRowMarkup;
+            });
+
+            document.getElementById("stat-total-items").textContent = localDatabaseCacheStore.length;
+            document.getElementById("stat-total-value").textContent = rollingValuationAccumulator;
+            document.getElementById("stat-avg-price").textContent = localDatabaseCacheStore.length > 0 ? Math.round(rollingValuationAccumulator / localDatabaseCacheStore.length) : 0;
+        }
+
+        function renderCoreMetricsCanvasChart() {
+            const canvas = document.getElementById("analyticsGraphicCanvasEngine");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let segmentDataGroupsCounter = { Electronics: 0, Clothing: 0, Accessories: 0, Groceries: 0 };
+            localDatabaseCacheStore.forEach(item => {
+                if (segmentDataGroupsCounter.hasOwnProperty(item.category)) {
+                    segmentDataGroupsCounter[item.category] += item.price;
+                }
+            });
+
+            const marginOffsetLeft = 80;
+            const usablePlottingWidth = canvas.width - marginOffsetLeft - 40;
+            const usablePlottingHeight = canvas.height - 100;
+
+            let ceilingScaleValueLimit = 1000;
+            Object.values(segmentDataGroupsCounter).forEach(v => { if (v > ceilingScaleValueLimit) ceilingScaleValueLimit = v; });
+                      
